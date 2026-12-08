@@ -50,6 +50,7 @@
   export let selectedItemId: RowId | null = null;
   export let selectedItemIds: RowId[] = [];
   export let showContextMenu: boolean = true;
+  export let showContextMenuOnEmptySpace: boolean = false;
   export let showCopyMenu: boolean = false;
   export let showDeleteMenu: boolean = true;
   export let showLoadingSkeleton: boolean = false;
@@ -193,6 +194,7 @@
   rowData={items}
   rowSelection="multiple"
   {scrollToSelection}
+  {showContextMenuOnEmptySpace}
   {showLoadingSkeleton}
   {suppressContextMenuSelection}
   {suppressDragLeaveHidesColumns}

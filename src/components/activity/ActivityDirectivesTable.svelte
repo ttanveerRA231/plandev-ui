@@ -279,6 +279,7 @@
   pluralItemDisplayText="Activity Directives"
   scrollToSelection={true}
   singleItemDisplayText="Activity Directive"
+  showContextMenuOnEmptySpace={true}
   showCopyMenu={true}
   suppressDragLeaveHidesColumns={false}
   {user}
@@ -308,7 +309,7 @@
   </svelte:fragment>
 
   <svelte:fragment slot="context-menu-bottom">
-    {#if showBulkShiftMenu}
+    {#if showBulkShiftMenu && bulkSelectedActivityDirectiveIds.length > 0}
       <div use:permissionHandler={readonlyPermission}>
         <ContextMenu.Item size="sm" on:click={bulkShiftItems}>
           Shift {bulkSelectedActivityDirectiveIds.length}

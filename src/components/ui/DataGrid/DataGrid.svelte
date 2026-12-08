@@ -135,6 +135,8 @@
   export let selectedRowIds: RowId[] = [];
   export let shouldAutoGenerateId: boolean = false;
   export let shouldMultiSelectUpdatePrimarySelection: boolean = false;
+  /** When set, right clicking the grid body outside of a row (e.g. anywhere in a grid with no rows) also opens the custom context menu. */
+  export let showContextMenuOnEmptySpace: boolean = false;
   export let showLoadingSkeleton: boolean = false;
   export let suppressCellFocus: boolean = true;
   export let suppressContextMenuSelection: boolean = false;
@@ -411,6 +413,17 @@ This has been seen to result in unintended and often glitchy behavior, which oft
     dispatch('cellContextMenuHide');
   }
 
+  function onGridContextMenu(event: MouseEvent) {
+    // AG Grid only raises `cellContextMenu` for cells, so a grid with no rows (and the blank
+    // space below the last row) has nothing to right click on to open the context menu.
+    if (showContextMenuOnEmptySpace) {
+      const target = event.target as Element | null;
+      if (target?.closest('.ag-body-viewport') && !target.closest('.ag-row')) {
+        showContextMenu(event);
+      }
+    }
+  }
+
   onMount(() => {
     gridOptions = {
       // each entry here represents one column
@@ -628,9 +641,11 @@ This has been seen to result in unintended and often glitchy behavior, which oft
     bind:this={gridDiv}
     class="ag-theme-stellar data-grid-table"
     class:highlightOnSelection
+    role="none"
     tabindex="-1"
     on:focus
     on:blur
+    on:contextmenu={onGridContextMenu}
   />
 </div>
 

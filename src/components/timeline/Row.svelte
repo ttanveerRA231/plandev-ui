@@ -60,7 +60,7 @@
   import { getAllSpansForActivityDirective } from '../../utilities/activities';
   import effects from '../../utilities/effects';
   import { getExternalEventRowId } from '../../utilities/externalEvents';
-  import { classNames } from '../../utilities/generic';
+  import { classNames, isRightClick } from '../../utilities/generic';
   import { showConfirmActivityCreationModal } from '../../utilities/modal';
   import { pluralize } from '../../utilities/text';
   import { getDoyTime } from '../../utilities/time';
@@ -136,6 +136,7 @@
 
   const dispatch = createEventDispatcher<{
     buildDirective: { startTime: string; type: string };
+    contextMenu: MouseOver;
     discreteTreeExpansionChange: DiscreteTreeExpansionMap;
     mouseDown: MouseDown;
     mouseOver: MouseOver;
@@ -300,6 +301,7 @@
     resourceRequestMap = {};
   });
 
+  $: onContextmenu(contextmenu);
   $: onDragenter(dragenter);
   $: onDragleave(dragleave);
   $: onDragover(dragover);
@@ -610,6 +612,19 @@
       return;
     }
     dispatch('zoom', e);
+  }
+
+  function onContextmenu(e: MouseEvent | undefined): void {
+    // The layers are what turn a right click on the row into the timeline context menu.
+    // A row with nothing to draw (e.g. an activity layer in a plan that has no directives
+    // or spans yet) renders no layer, so open the menu from here instead. Otherwise the
+    // menu, and with it "Paste Activity Directives At Time", is unreachable on that row.
+    if (e && !hasActivityLayer && !hasExternalEventsLayer && !hasResourceLayer) {
+      e.preventDefault();
+      if (isRightClick(e)) {
+        dispatch('contextMenu', { e });
+      }
+    }
   }
 
   function onDragenter(e: DragEvent | undefined): void {
